@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHO Admin | Finance & News</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 0; padding-bottom: 70px; }
+        .container { max-width: 1000px; margin: auto; padding: 20px; }
+        .header { background: #0b3c5d; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .card { background: white; padding: 20px; margin-top: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        
+        /* Buttons & Inputs */
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .btn-approve { background: #27ae60; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .btn-reject { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background: #0b3c5d; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        
+        /* Bottom Navigation */
+        .bottom-tabs { position: fixed; bottom: 0; width: 100%; background: #fff; display: flex; border-top: 1px solid #ddd; height: 65px; }
+        .tab-item { flex: 1; text-align: center; padding: 10px 0; font-size: 0.8rem; color: #666; cursor: pointer; }
+        .tab-item.active { color: #0b3c5d; font-weight: bold; border-top: 3px solid #0b3c5d; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2><i class="fas fa-user-shield"></i> CHO Admin</h2>
+    <button onclick="location.reload()" style="background:none; border:1px solid white; color:white; cursor:pointer; padding:5px 10px; border-radius:5px;">Refresh</button>
+</div>
+
+<div class="container">
+    <!-- PAYMENT SECTION -->
+    <div id="paySec">
+        <div class="card">
+            <h3>Pending Payment Approvals</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Matric</th>
+                        <th>Item</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="adminPayBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- NEWS SECTION -->
+    <div id="newsSec" class="card hidden">
+        <h3>Post School News</h3>
+        <p style="font-size:0.8rem; color:#666; margin-bottom:10px;">Updates posted here appear on the Home Page slider.</p>
+        <input type="text" id="nTitle" placeholder="Headline (e.g. Exam Timetable)">
+        <textarea id="nMsg" placeholder="News Details..." style="height:100px; margin-top:10px;"></textarea>
+        <button class="btn btn-primary" onclick="postNews()" id="postBtn">Publish News</button>
+    </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="bottom-tabs">
+    <div class="tab-item active" id="tab-pay" onclick="nav('paySec', this)">💳<br>Payments</div>
+    <div class="tab-item" id="tab-news" onclick="nav('newsSec', this)">📢<br>News</div>
+</nav>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, updateDoc, doc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDyGAAiybGdSQZvsJnzK46fUtCMmcVwhP0",
+        authDomain: "crescent-heights-oyo.firebaseapp.com",
+        projectId: "crescent-heights-oyo",
+        storageBucket: "crescent-heights-oyo.firebasestorage.app",
+        messagingSenderId: "1067062273531",
+        appId: "1:1067062273531:web:c90a74569e8fb2d18c175e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Navigation Toggle
+    window.nav = (id, el) => {
+        document.getElementById('paySec').classList.add('hidden');
+        document.getElementById('newsSec').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+        
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+    };
+
+    // Load Payments
+    async function loadPayments() {
+        const q = query(collection(db, "payments"), where("status", "==", "Pending"));
+        const snap = await getDocs(q);
+        const body = document.getElementById('adminPayBody');
+        body.innerHTML = "";
+
+        snap.forEach(paymentDoc => {
+            const p = paymentDoc.data();
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><b>${p.name}</b></td>
+                <td>${p.matric}</td>
+                <td>${p.item}</td>
+                <td>₦${p.amount}</td>
+                <td>
+                    <button class="btn-approve" onclick="approve('${paymentDoc.id}')">Approve</button>
+                    <button class="btn-reject" onclick="reject('${paymentDoc.id}')">Reject</button>
+                </td>
+            `;
+            body.appendChild(row);
+        });
+    }
+
+    window.approve = async (id) => {
+        await updateDoc(doc(db, "payments", id), { status: "Approved" });
+        alert("Payment Approved!");
+        loadPayments();
+    };
+
+    window.reject = async (id) => {
+        await updateDoc(doc(db, "payments", id), { status: "Rejected" });
+        alert("Payment Rejected!");
+        loadPayments();
+    };
+
+    // Post News
+    window.postNews = async () => {
+        const t = document.getElementById('nTitle').value;
+        const m = document.getElementById('nMsg').value;
+        const btn = document.getElementById('postBtn');
+
+        if(!t || !m) return alert("Please fill all fields");
+
+        btn.innerText = "Publishing...";
+        btn.disabled = true;
+
+        try {
+            await addDoc(collection(db, "news"), {
+                title: t,
+                message: m,
+                timestamp: serverTimestamp()
+            });
+            alert("News Published!");
+            document.getElementById('nTitle').value = "";
+            document.getElementById('nMsg').value = "";
+        } catch (e) {
+            console.error(e);
+            alert("Error publishing news");
+        }
+        btn.innerText = "Publish News";
+        btn.disabled = false;
+    };
+
+    loadPayments();
+</script>
+</body>
+</html>

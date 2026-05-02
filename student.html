@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crescent Heights | Student Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #0b3c5d; --accent: #27ae60; --dark: #162539; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); display: flex; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--dark); height: 100vh; position: fixed; color: white; }
+        .sidebar-header { padding: 30px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-item { padding: 15px 25px; cursor: pointer; display: flex; align-items: center; gap: 15px; transition: 0.3s; color: #adb5bd; }
+        .nav-item:hover, .nav-item.active { background: var(--primary); color: white; border-left: 4px solid var(--accent); }
+
+        /* Main Content */
+        .main { margin-left: 260px; flex: 1; }
+        .top-nav { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .container { padding: 30px; }
+        
+        /* Cards */
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .stat-card { background: var(--primary); color: white; }
+
+        /* Payment UI */
+        .pay-option { border: 2px solid #eee; padding: 20px; border-radius: 10px; cursor: pointer; text-align: center; transition: 0.3s; }
+        .pay-option:hover { border-color: var(--primary); background: #f0f7ff; }
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .pending { background: #fff3cd; color: #856404; }
+        .approved { background: #d4edda; color: #155724; }
+
+        .hidden { display: none; }
+        button { padding: 12px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--accent); color: white; width: 100%; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        
+        /* Login Overlay */
+        .overlay { position: fixed; inset: 0; background: var(--dark); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: white; padding: 40px; border-radius: 15px; width: 350px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay" class="overlay">
+    <div class="login-box">
+        <h2 style="color: var(--primary)">Student Login</h2>
+        <input type="text" id="matricInput" placeholder="Enter Matric Number">
+        <button class="btn-primary" onclick="login()">Access Portal</button>
+    </div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-header"><h3>CHO PORTAL</h3></div>
+    <nav>
+        <div class="nav-item active" onclick="showTab('dash')"><i class="fas fa-home"></i> Dashboard</div>
+        <div class="nav-item" onclick="showTab('pay')"><i class="fas fa-credit-card"></i> Pay Fees</div>
+        <div class="nav-item" onclick="showTab('results')"><i class="fas fa-file-alt"></i> Report Card</div>
+        <div class="nav-item" onclick="location.reload()" style="color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </nav>
+</aside>
+
+<main class="main">
+    <header class="top-nav">
+        <h4 id="tabTitle">Dashboard</h4>
+        <div id="userInfo" style="font-weight: 600;"></div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div id="tab-dash" class="tab-content">
+            <div class="grid">
+                <div class="card stat-card">
+                    <p style="margin:0; opacity:0.8">Wallet Balance</p>
+                    <h1 id="dashBalance">₦0.00</h1>
+                    <button style="background:rgba(255,255,255,0.2); color:white;" onclick="showTab('pay')">View Details</button>
+                </div>
+                <div class="card">
+                    <h3>Academic Status</h3>
+                    <p>Current Class: <b id="userClass">--</b></p>
+                    <p>Status: <span class="status-pill approved">Active</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Tab -->
+        <div id="tab-pay" class="tab-content hidden">
+            <div class="card">
+                <h3>Make a Payment</h3>
+                <div id="payStep1" class="grid">
+                    <div class="pay-option" onclick="prepPay('School Fee', 150000)"><h4>School Fee</h4><p>₦150,000</p></div>
+                    <div class="pay-option" onclick="prepPay('Exam Fee', 15000)"><h4>Exam Fee</h4><p>₦15,000</p></div>
+                    <div class="pay-option" onclick="prepPay('Sports Fee', 5000)"><h4>Sports</h4><p>₦5,000</p></div>
+                </div>
+
+                <div id="payStep2" class="hidden">
+                    <div style="background:#f8f9fa; padding:20px; border-radius:10px;">
+                        <h4 id="payTarget"></h4>
+                        <p>Transfer to: <b>Zenith Bank | 1012345678</b></p>
+                        <p>Account Name: <b>Crescent Heights Oyo</b></p>
+                        <hr>
+                        <label>Upload Receipt Image</label>
+                        <input type="file" id="receiptFile">
+                        <button class="btn-success" onclick="submitReceipt()">Submit for Approval</button>
+                        <button onclick="resetPay()" style="background:none; color:grey;">Cancel</button>
+                    </div>
+                </div>
+
+                <h3 style="margin-top:30px;">Transaction History</h3>
+                <table width="100%" style="border-collapse: collapse;">
+                    <thead><tr style="text-align:left; border-bottom:2px solid #eee;"><th>Date</th><th>Item</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody id="payHistory"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Results Tab -->
+        <div id="tab-results" class="tab-content hidden">
+            <div class="card">
+                <h3>View Results</h3>
+                <div class="grid">
+                    <select id="resClass"><option>SS1</option><option>SS2</option><option>SS3</option></select>
+                    <select id="resTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select>
+                    <button class="btn-primary" onclick="fetchResult()">Check Result</button>
+                </div>
+                <div id="resultArea" class="hidden">
+                    <table width="100%" id="resTable" style="margin-top:20px;"></table>
+                    <button class="btn-success" style="margin-top:20px;" onclick="downloadPDF()">Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDyGAAiybGdSQZvsJnzK46fUtCMmcVwhP0",
+        authDomain: "crescent-heights-oyo.firebaseapp.com",
+        projectId: "crescent-heights-oyo",
+        storageBucket: "crescent-heights-oyo.firebasestorage.app",
+        messagingSenderId: "1067062273531",
+        appId: "1:1067062273531:web:c90a74569e8fb2d18c175e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let currentUser = null;
+    let payData = { item: '', amt: 0 };
+
+    window.login = async () => {
+        const matric = document.getElementById('matricInput').value;
+        const q = query(collection(db, "students"), where("matric", "==", matric));
+        const snap = await getDocs(q);
+        if(snap.empty) return alert("User not found");
+        
+        snap.forEach(doc => currentUser = doc.data());
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('userInfo').innerText = currentUser.name;
+        document.getElementById('userClass').innerText = currentUser.class;
+        document.getElementById('dashBalance').innerText = currentUser.balance || "₦0.00";
+    };
+
+    window.showTab = (tab) => {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        if(tab === 'pay') loadHistory();
+    };
+
+    window.prepPay = (item, amt) => {
+        payData = { item, amt };
+        document.getElementById('payTarget').innerText = `Paying for: ${item} (₦${amt.toLocaleString()})`;
+        document.getElementById('payStep1').classList.add('hidden');
+        document.getElementById('payStep2').classList.remove('hidden');
+    };
+
+    window.resetPay = () => {
+        document.getElementById('payStep1').classList.remove('hidden');
+        document.getElementById('payStep2').classList.add('hidden');
+    };
+
+    window.submitReceipt = async () => {
+        const file = document.getElementById('receiptFile').files[0];
+        if(!file) return alert("Upload receipt first");
+
+        await addDoc(collection(db, "payments"), {
+            matric: currentUser.matric,
+            name: currentUser.name,
+            item: payData.item,
+            amount: payData.amt,
+            status: "Pending",
+            date: serverTimestamp()
+        });
+        alert("Submitted! Wait for admin approval.");
+        resetPay();
+        loadHistory();
+    };
+
+    async function loadHistory() {
+        const q = query(collection(db, "payments"), where("matric", "==", currentUser.matric));
+        const snap = await getDocs(q);
+        const body = document.getElementById('payHistory');
+        body.innerHTML = "";
+        snap.forEach(doc => {
+            const d = doc.data();
+            body.innerHTML += `<tr style="border-bottom:1px solid #eee; height:40px;">
+                <td>${d.date?.toDate().toLocaleDateString() || 'Today'}</td>
+                <td>${d.item}</td>
+                <td>₦${d.amount}</td>
+                <td><span class="status-pill ${d.status.toLowerCase()}">${d.status}</span></td>
+            </tr>`;
+        });
+    }
+</script>
+</body>
+</html>

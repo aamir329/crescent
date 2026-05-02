@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crescent Heights Oyo | Excellence in Education</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #0b3c5d;
+  --secondary: #1abc9c;
+  --dark: #082c44;
+  --light: #f4f6f9;
+  --white: #ffffff;
+  --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+* { box-sizing: border-box; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: var(--light);
+  color: #333;
+  overflow-x: hidden;
+}
+
+/* NAVIGATION */
+nav {
+  background: rgba(8, 44, 68, 0.95);
+  padding: 15px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+nav a {
+  color: var(--white);
+  margin: 0 15px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+nav a:hover { color: var(--secondary); transform: translateY(-2px); }
+
+/* HERO SECTION */
+.hero {
+  height: 80vh;
+  background: linear-gradient(rgba(11,60,93,0.7), rgba(11,60,93,0.7)),
+              url('A_digital_graphic_design_features_the_Crescent_Hei.png') center/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--white);
+  padding: 20px;
+  animation: fadeIn 1.5s ease-out;
+}
+.hero h2 { font-size: 3.5rem; margin-bottom: 10px; text-shadow: 2px 2px 10px rgba(0,0,0,0.3); }
+.hero p { max-width: 700px; font-size: 1.2rem; opacity: 0.9; }
+
+.btn {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 15px 35px;
+  background: var(--secondary);
+  color: var(--white);
+  text-decoration: none;
+  border-radius: 50px;
+  font-weight: bold;
+  transition: var(--transition);
+  box-shadow: 0 4px 15px rgba(26, 188, 156, 0.4);
+}
+.btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(26, 188, 156, 0.6); }
+
+/* SECTION STYLING */
+.section { max-width: 1100px; margin: 80px auto; padding: 0 25px; }
+.reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+.reveal.active { opacity: 1; transform: translateY(0); }
+
+h2.title {
+  text-align: center;
+  color: var(--primary);
+  font-size: 2.2rem;
+  margin-bottom: 40px;
+  position: relative;
+}
+h2.title::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 4px;
+  background: var(--secondary);
+  margin: 10px auto;
+}
+
+/* CARDS & HOVER EFFECTS */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+.card {
+  background: var(--white);
+  padding: 40px 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  transition: var(--transition);
+  text-align: center;
+  border-bottom: 4px solid transparent;
+}
+.card:hover { transform: translateY(-10px); border-color: var(--secondary); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+.card h3 { color: var(--primary); margin-bottom: 15px; }
+
+/* NEWS SLIDER - GLASSMORPHISM */
+.news-container {
+  background: var(--primary);
+  color: white;
+  padding: 50px 30px;
+  border-radius: 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.slide { display: none; animation: slideIn 0.5s ease-out; min-height: 100px; }
+.slide.active { display: block; }
+
+/* GALLERY GRID */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+.gallery img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 12px;
+  filter: grayscale(20%);
+  transition: var(--transition);
+  cursor: pointer;
+}
+.gallery img:hover { filter: grayscale(0); transform: scale(1.03); }
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+footer { background: var(--dark); color: white; padding: 40px 20px; text-align: center; }
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="index.html">HOME</a>
+  <a href="#about">ABOUT</a>
+  <a href="#news">NEWS</a>
+  <a href="#gallery">GALLERY</a>
+  <a href="student.html">STUDENT PORTAL</a>
+  <a href="login.html">TEACHER PORTAL</a>
+</nav>
+
+<div class="hero">
+  <h2>Reaching for the Peak</h2>
+  <p>Crescent Heights Oyo: Where academic rigor meets moral discipline. Join a community dedicated to leadership and excellence.</p>
+  <a href="student.html" class="btn">Explore Portal</a>
+</div>
+
+<div class="section reveal" id="about">
+  <h2 class="title">Our Core Values</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Academic Rigor</h3>
+      <p>A curriculum designed to challenge the mind and foster a lifelong love for learning.</p>
+    </div>
+    <div class="card">
+      <h3>Moral Integrity</h3>
+      <p>Developing character and ethics that prepare students for a responsible adult life.</p>
+    </div>
+    <div class="card">
+      <h3>Modern Facilities</h3>
+      <p>State-of-the-art learning environments tailored for 21st-century education.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section reveal" id="news">
+  <h2 class="title">Latest Updates</h2>
+  <div class="news-container" id="newsSlider">
+    <!-- News will be injected here from Firebase -->
+    <div class="slide active">Connecting to the CHO News Feed...</div>
+  </div>
+</div>
+
+<div class="section reveal" id="gallery">
+  <h2 class="title">Campus Life</h2>
+  <div class="gallery">
+    <img src="4.jpg"> <img src="3.jpg"> <img src="2.jpg"> <img src="1.jpg">
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 Crescent Heights Oyo (CHO). Reaching for the Peak.</p>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDyGAAiybGdSQZvsJnzK46fUtCMmcVwhP0",
+    authDomain: "crescent-heights-oyo.firebaseapp.com",
+    projectId: "crescent-heights-oyo",
+    storageBucket: "crescent-heights-oyo.firebasestorage.app",
+    messagingSenderId: "1067062273531",
+    appId: "1:1067062273531:web:c90a74569e8fb2d18c175e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// FETCH NEWS DYNAMICALLY
+async function loadNews() {
+    const q = query(collection(db, "news"), orderBy("timestamp", "desc"));
+    const snap = await getDocs(q);
+    const slider = document.getElementById('newsSlider');
+    
+    if (snap.empty) {
+        slider.innerHTML = "<div class='slide active'>Welcome to the new session!</div>";
+        return;
+    }
+
+    slider.innerHTML = "";
+    snap.forEach((doc, index) => {
+        const data = doc.data();
+        const activeClass = index === 0 ? 'active' : '';
+        slider.innerHTML += `
+            <div class="slide ${activeClass}">
+                <h3 style="color:var(--secondary)">${data.title}</h3>
+                <p>${data.message}</p>
+            </div>
+        `;
+    });
+
+    startSlider();
+}
+
+function startSlider() {
+    let slides = document.querySelectorAll('.slide');
+    let i = 0;
+    if(slides.length <= 1) return;
+    setInterval(() => {
+        slides[i].classList.remove('active');
+        i = (i + 1) % slides.length;
+        slides[i].classList.add('active');
+    }, 5000);
+}
+
+// SCROLL REVEAL LOGIC
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('active');
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+loadNews();
+</script>
+</body>
+</html>

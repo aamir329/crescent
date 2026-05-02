@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teacher Portal | Crescent Heights</title>
+    <style>
+        /* Reusing your base styles with a "Teaching" theme (Green/Blue) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #2c3e50; --secondary: #ecf0f1; --accent: #27ae60; --danger: #e74c3c; --card-bg: #ffffff; }
+        body { font-family: -apple-system, sans-serif; background-color: #f4f7f6; color: #333; padding-bottom: 80px; }
+
+        .top-nav { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .container { padding: 15px; }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+        .hidden { display: none !important; }
+
+        /* Filter & Search */
+        .filter-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; margin-top: 5px; background: #fff; }
+
+        /* Student List Styling */
+        .student-row { background: #fff; margin-bottom: 10px; border-radius: 12px; display: flex; align-items: center; padding: 12px; gap: 15px; border: 1px solid #eee; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .passport { width: 55px; height: 55px; border-radius: 10px; object-fit: cover; }
+        .info h4 { font-size: 1rem; color: var(--primary); }
+        .score-indicator { font-size: 0.7rem; color: #666; margin-top: 3px; }
+        .btn-grade { margin-left: auto; background: var(--accent); color: white; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; }
+
+        /* Grading Sheet Modal */
+        .full-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; overflow-y: auto; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #eee; }
+        .subject-input-group { background: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 5px solid var(--accent); }
+        
+        .bottom-tabs { position: fixed; bottom: 0; width: 100%; background: #fff; display: flex; border-top: 1px solid #ddd; }
+        .tab-item { flex: 1; text-align: center; padding: 15px; font-size: 0.75rem; color: #95a5a6; cursor: pointer; }
+        .tab-item.active { color: var(--accent); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div>
+        <h1 style="font-size: 1.1rem;">TEACHER PORTAL</h1>
+        <small id="activeTermDisplay">Academic Session Entry</small>
+    </div>
+    <button onclick="loadStudents()" style="background:none; color:white; border:1px solid white; padding:5px 10px; border-radius:5px;">Refresh</button>
+</div>
+
+<div class="container">
+    <!-- Home / Summary Section -->
+    <div id="homeSec" class="card">
+        <h3>Class Overview</h3>
+        <div style="display:flex; justify-content:space-between; margin-top:15px;">
+            <div style="text-align:center">
+                <h2 id="totalCount">0</h2>
+                <small>Students</small>
+            </div>
+            <div style="text-align:center">
+                <h2 style="color:var(--accent)">1st</h2>
+                <small>Current Term</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grading Section -->
+    <div id="gradeSec" class="hidden">
+        <div class="filter-box">
+            <select id="classFilter" onchange="filterStudents()">
+                <option value="all">All Classes</option>
+                <option>JSS1</option><option>JSS2</option><option>JSS3</option>
+                <option>SS1</option><option>SS2</option><option>SS3</option>
+            </select>
+            <input type="text" id="studentSearch" placeholder="Find student..." onkeyup="filterStudents()">
+        </div>
+        <div id="studentList"></div>
+    </div>
+</div>
+
+<!-- Modal for Score Entry -->
+<div id="gradeModal" class="full-modal hidden">
+    <div class="modal-header">
+        <div>
+            <h3 id="currentStudentName">Student Name</h3>
+            <p id="currentStudentMatric" style="font-size:0.8rem; color:#666;"></p>
+        </div>
+        <button onclick="closeModal()" style="border:none; font-size:2rem; background:none;">&times;</button>
+    </div>
+
+    <div class="card" style="background:#e8f5e9;">
+        <label><b>Target Term:</b></label>
+        <select id="entryTerm" onchange="refreshScores()">
+            <option>1st Term</option><option>2nd Term</option><option>3rd Term</option>
+        </select>
+    </div>
+
+    <div id="scoreFields">
+        <!-- Subjects will be injected here -->
+    </div>
+
+    <button class="btn-grade" style="width:100%; padding:15px; margin-top:10px;" onclick="addSubjectRow()">+ Add Subject</button>
+
+    <div class="card" style="margin-top:20px;">
+        <h4>Teacher's Comments & Behavior</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <div><label>Punctuality</label><input type="number" id="entryPunct" placeholder="1-5"></div>
+            <div><label>Neatness</label><input type="number" id="entryNeat" placeholder="1-5"></div>
+        </div>
+        <textarea id="entryRemark" rows="3" placeholder="Write comment about student performance..." style="margin-top:10px;"></textarea>
+    </div>
+
+    <button id="saveBtn" style="width:100%; background:var(--primary); color:white; border:none; padding:18px; border-radius:10px; font-weight:bold; font-size:1rem;" onclick="saveScores()">SAVE RESULTS</button>
+</div>
+
+<nav class="bottom-tabs">
+    <div class="tab-item active" onclick="switchNav('homeSec', this)">🏠<br>Home</div>
+    <div class="tab-item" onclick="switchNav('gradeSec', this)">📝<br>Score Entry</div>
+</nav>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDyGAAiybGdSQZvsJnzK46fUtCMmcVwhP0",
+        authDomain: "crescent-heights-oyo.firebaseapp.com",
+        projectId: "crescent-heights-oyo",
+        storageBucket: "crescent-heights-oyo.firebasestorage.app",
+        messagingSenderId: "1067062273531",
+        appId: "1:1067062273531:web:c90a74569e8fb2d18c175e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let students = [];
+    let activeStudentId = null;
+
+    window.switchNav = (id, el) => {
+        document.getElementById('homeSec').classList.add('hidden');
+        document.getElementById('gradeSec').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        if(id === 'gradeSec') loadStudents();
+    };
+
+    window.loadStudents = async () => {
+        const snap = await getDocs(collection(db, "students"));
+        students = [];
+        const list = document.getElementById('studentList');
+        list.innerHTML = "";
+        
+        snap.forEach(d => {
+            const s = { id: d.id, ...d.data() };
+            students.push(s);
+            list.innerHTML += `
+                <div class="student-row" data-class="${s.class}">
+                    <img src="${s.passport}" class="passport">
+                    <div class="info">
+                        <h4>${s.name}</h4>
+                        <small>${s.class} | ${s.matric}</small>
+                    </div>
+                    <button class="btn-grade" onclick="openGrader('${s.id}')">GRADES</button>
+                </div>
+            `;
+        });
+        document.getElementById('totalCount').innerText = students.length;
+    };
+
+    window.openGrader = (id) => {
+        activeStudentId = id;
+        const s = students.find(x => x.id === id);
+        document.getElementById('currentStudentName').innerText = s.name;
+        document.getElementById('currentStudentMatric').innerText = s.matric;
+        refreshScores();
+        document.getElementById('gradeModal').classList.remove('hidden');
+    };
+
+    window.addSubjectRow = (name = "", ca = "", ex = "") => {
+        const container = document.getElementById('scoreFields');
+        const div = document.createElement('div');
+        div.className = "subject-input-group";
+        div.innerHTML = `
+            <input type="text" class="sub-name" placeholder="Subject Name" value="${name}" style="border:none; background:transparent; font-weight:bold;">
+            <div style="display:flex; gap:10px; margin-top:5px;">
+                <input type="number" class="ca-input" placeholder="CA (30)" value="${ca}">
+                <input type="number" class="ex-input" placeholder="Exam (70)" value="${ex}">
+            </div>
+        `;
+        container.appendChild(div);
+    };
+
+    window.refreshScores = () => {
+        const s = students.find(x => x.id === activeStudentId);
+        const term = document.getElementById('entryTerm').value;
+        const container = document.getElementById('scoreFields');
+        container.innerHTML = "";
+
+        const data = s.results?.[s.class]?.[term] || {};
+        
+        // Populate existing subjects
+        Object.keys(data).forEach(key => {
+            if(typeof data[key] === 'object'){
+                addSubjectRow(key, data[key].ca, data[key].ex);
+            }
+        });
+
+        if(container.innerHTML === "") {
+            ["Mathematics", "English"].forEach(sub => addSubjectRow(sub));
+        }
+
+        document.getElementById('entryRemark').value = data.remark || "";
+        document.getElementById('entryPunct').value = data.punctuality || "";
+        document.getElementById('entryNeat').value = data.neatness || "";
+    };
+
+    window.saveScores = async () => {
+        const btn = document.getElementById('saveBtn');
+        btn.innerText = "Saving to Cloud..."; btn.disabled = true;
+
+        const s = students.find(x => x.id === activeStudentId);
+        const term = document.getElementById('entryTerm').value;
+        
+        const termData = {
+            remark: document.getElementById('entryRemark').value,
+            punctuality: document.getElementById('entryPunct').value,
+            neatness: document.getElementById('entryNeat').value
+        };
+
+        document.querySelectorAll('.subject-input-group').forEach(row => {
+            const sub = row.querySelector('.sub-name').value;
+            const ca = row.querySelector('.ca-input').value;
+            const ex = row.querySelector('.ex-input').value;
+            if(sub) termData[sub] = { ca, ex };
+        });
+
+        const sRef = doc(db, "students", activeStudentId);
+        const snap = await getDoc(sRef);
+        let allResults = snap.data().results || {};
+        
+        if(!allResults[s.class]) allResults[s.class] = {};
+        allResults[s.class][term] = termData;
+
+        await updateDoc(sRef, { results: allResults });
+        alert("Scores Saved Successfully!");
+        closeModal();
+        loadStudents();
+        btn.innerText = "SAVE RESULTS"; btn.disabled = false;
+    };
+
+    window.filterStudents = () => {
+        const cls = document.getElementById('classFilter').value;
+        const search = document.getElementById('studentSearch').value.toLowerCase();
+        
+        document.querySelectorAll('.student-row').forEach(row => {
+            const matchesClass = (cls === "all" || row.dataset.class === cls);
+            const matchesSearch = row.innerText.toLowerCase().includes(search);
+            row.style.display = (matchesClass && matchesSearch) ? "flex" : "none";
+        });
+    };
+
+    window.closeModal = () => document.getElementById('gradeModal').classList.add('hidden');
+
+    loadStudents();
+</script>
+</body>
+</html>
